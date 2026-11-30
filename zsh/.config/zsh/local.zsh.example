@@ -1,0 +1,7 @@
+# Copy to ~/.config/zsh/local.zsh (git-ignored) for machine-specific settings.
+# Examples:
+#
+# export AWS_PROFILE=dev
+# alias work="cd ~/work"
+# source ~/.k3s_utils.sh
+# eval "$(fastfetch)"          # greeting on login

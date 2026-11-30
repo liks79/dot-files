@@ -1,0 +1,9 @@
+# Copy to ~/.gitconfig.local and fill in.
+[user]
+	name = Your Name
+	email = you@example.com
+# Optional: use delta as pager
+# [core]
+# 	pager = delta
+# [interactive]
+# 	diffFilter = delta --color-only

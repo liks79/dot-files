@@ -1,0 +1,3 @@
+# 한글 폰트 fallback (앞쪽 폰트에 글리프가 없으면 순서대로 사용)
+font-family = Pretendard
+font-family = Noto Sans CJK KR

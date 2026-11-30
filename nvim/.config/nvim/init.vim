@@ -1,0 +1,145 @@
+" =============================================================================
+" Neovim config (vim-plug based)
+"
+" Dependencies (optional but recommended):
+"   fzf, ripgrep (rg), the_silver_searcher (ag), bat, delta, lazygit,
+"   ctags, node (for coc.nvim), a Nerd Font (for devicons / airline)
+"
+" First launch bootstraps vim-plug and installs plugins automatically.
+" Machine-specific overrides: ~/.config/nvim/local.vim (git-ignored, optional)
+" =============================================================================
+
+" ----- Basic options ---------------------------------------------------------
+set nocompatible
+set showmatch               " highlight matching bracket
+set ignorecase              " case-insensitive search
+set hlsearch                " highlight search results
+set incsearch               " incremental search
+set tabstop=4               " columns occupied by a tab
+set softtabstop=4
+set shiftwidth=4            " width for autoindent
+set expandtab               " tabs -> spaces
+set autoindent
+set number                  " line numbers
+set cursorline              " highlight current line
+set colorcolumn=80          " 80-column guide
+set wildmode=longest,list   " bash-like tab completion
+set mouse=a                 " mouse support
+set clipboard=unnamedplus   " use system clipboard
+set ttyfast
+filetype plugin indent on
+syntax on
+
+" set spell                 " spell check
+" set noswapfile            " do not create swap files
+
+" ----- Plugins ---------------------------------------------------------------
+let s:plug_dir  = stdpath('data') . '/plugged'
+let s:plug_file = stdpath('data') . '/site/autoload/plug.vim'
+
+" Bootstrap vim-plug when missing (needs curl + network)
+if empty(glob(s:plug_file)) && executable('curl')
+  silent execute '!curl -fLo ' . shellescape(s:plug_file) . ' --create-dirs '
+        \ . 'https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim'
+  autocmd VimEnter * ++once PlugInstall --sync | source $MYVIMRC
+endif
+
+if !empty(glob(s:plug_file))
+  " site/ may not be in 'runtimepath' yet right after bootstrapping
+  if !exists('*plug#begin') | execute 'source ' . fnameescape(s:plug_file) | endif
+  call plug#begin(s:plug_dir)
+    " Look & feel
+    Plug 'dracula/vim', { 'as': 'dracula' }
+    Plug 'ryanoasis/vim-devicons'
+    Plug 'vim-airline/vim-airline'
+    Plug 'vim-airline/vim-airline-themes'
+    Plug 'mhinz/vim-startify'
+
+    " Navigation / search
+    Plug 'scrooloose/nerdtree'
+    Plug 'majutsushi/tagbar'
+    Plug 'junegunn/fzf', { 'do': { -> fzf#install() } }
+    Plug 'junegunn/fzf.vim'
+    Plug 'ibhagwan/fzf-lua'
+    Plug 'vijaymarupudi/nvim-fzf'
+
+    " Editing
+    Plug 'tpope/vim-commentary'
+    Plug 'tpope/vim-surround'
+    Plug 'preservim/nerdcommenter'
+    Plug 'SirVer/ultisnips'
+    Plug 'honza/vim-snippets'
+    Plug 'djoshea/vim-autoread'
+
+    " Completion / LSP (requires node)
+    Plug 'neoclide/coc.nvim', { 'branch': 'release' }
+
+    " Git / terminal
+    Plug 'tpope/vim-fugitive'
+    Plug 'kdheepak/lazygit.nvim'
+    Plug 'voldikss/vim-floaterm'
+
+    " Languages
+    Plug 'hashivim/vim-terraform'
+    Plug 'raimon49/requirements.txt.vim'
+  call plug#end()
+endif
+
+" ----- Plugin settings -------------------------------------------------------
+let g:airline_powerline_fonts = 1
+
+" vim-floaterm
+let g:floaterm_keymap_new    = '<Leader>ft'
+let g:floaterm_keymap_prev   = '<Leader>fp'
+let g:floaterm_keymap_next   = '<Leader>fn'
+let g:floaterm_keymap_toggle = '<Leader>ff'
+
+" fzf.vim
+let g:fzf_buffers_jump = 1                 " jump to existing window if possible
+let g:fzf_tags_command = 'ctags -R'
+let g:fzf_commands_expect = 'alt-enter,ctrl-x'
+let g:fzf_commits_log_options =
+      \ '--graph --color=always --format="%C(auto)%h%d %s %C(black)%C(bold)%cr"'
+
+" Python host for neovim (only when the dedicated virtualenv exists)
+let s:py_host = expand('~/.pyenv/versions/neovim3/bin/python')
+if filereadable(s:py_host)
+  let g:python3_host_prog = s:py_host
+endif
+
+" ----- Key mappings (leader = \ by default) ----------------------------------
+" NERDTree
+nnoremap <leader>nt :NERDTreeToggle<CR>
+nnoremap <leader>nn :NERDTreeFocus<CR>
+nnoremap <leader>nf :NERDTreeFind<CR>
+
+" Tabs
+noremap <leader>1 1gt
+noremap <leader>2 2gt
+noremap <leader>3 3gt
+noremap <leader>4 4gt
+noremap <leader>5 5gt
+noremap <leader>6 6gt
+noremap <leader>7 7gt
+noremap <leader>8 8gt
+noremap <leader>9 9gt
+noremap <leader>0 :tablast<CR>
+nnoremap <A-Left>   :tabprevious<CR>
+nnoremap <A-Right>  :tabnext<CR>
+nnoremap <leader>tn :tabnew<CR>
+
+" Tagbar / fzf / comment / lazygit
+nnoremap <leader>tb :TagbarToggle<CR>
+nnoremap <leader>b  :Buffers<CR>
+nnoremap <leader>w  :Windows<CR>
+nnoremap <leader>f  :Files<CR>
+nnoremap <leader>h  :History:<CR>
+nnoremap <leader>a  :Ag<Space>
+nnoremap <leader>/  :Commentary<CR>
+nnoremap <leader>gg :LazyGit<CR>
+
+" ----- Local overrides -------------------------------------------------------
+let s:local = stdpath('config') . '/local.vim'
+if filereadable(s:local)
+  execute 'source ' . fnameescape(s:local)
+endif

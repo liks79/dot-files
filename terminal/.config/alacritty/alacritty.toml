@@ -1,0 +1,21 @@
+# Alacritty 설정
+
+[env]
+TERM = "alacritty"
+
+# URL hints: Ctrl+Shift+U 로 URL 선택 → Enter 로 브라우저 열기
+# 또는 마우스 Ctrl+Click 으로 바로 열기
+
+[[hints.enabled]]
+regex = "(ipfs:|ipns:|magnet:|mailto:|gemini://|gopher://|https://|http://|news:|file:|git://|ssh:|ftp://)[^\u0000-\u001F\u007F-\u009F<>\"\\s{-}\\^⟨⟩`]+"
+command = "xdg-open"
+post_processing = true
+persist = false
+
+[hints.enabled.mouse]
+enabled = true
+mods = "Control"
+
+[hints.enabled.binding]
+key = "U"
+mods = "Control|Shift"

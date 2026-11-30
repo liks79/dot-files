@@ -1,0 +1,7 @@
+# Machine-specific / secret files (never commit)
+zsh/.config/zsh/local.zsh
+.gitconfig.local
+.tmux.local.conf
+local.vim
+*.bak
+.DS_Store

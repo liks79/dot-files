@@ -1,0 +1,3 @@
+[kubernetes]
+format = 'on [⎈ $context \($namespace\)](blue bold) '
+disabled = false

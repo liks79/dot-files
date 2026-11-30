@@ -1,0 +1,23 @@
+# Identity and machine-specific settings go in ~/.gitconfig.local (not tracked).
+# See git/.gitconfig.local.example
+[include]
+	path = ~/.gitconfig.local
+
+[core]
+	editor = nvim
+	autocrlf = input
+[init]
+	defaultBranch = main
+[pull]
+	rebase = true
+[push]
+	autoSetupRemote = true
+[fetch]
+	prune = true
+[rebase]
+	autoStash = true
+[merge]
+	conflictstyle = zdiff3
+[alias]
+	st = status -sb
+	lg = log --graph --abbrev-commit --decorate --format=format:'%C(bold blue)%h%C(reset) - %C(bold green)(%ar)%C(reset) %C(white)%s%C(reset) %C(dim white)- %an%C(reset)%C(auto)%d%C(reset)' --all
