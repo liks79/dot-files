@@ -101,11 +101,17 @@ let g:fzf_commands_expect = 'alt-enter,ctrl-x'
 let g:fzf_commits_log_options =
       \ '--graph --color=always --format="%C(auto)%h%d %s %C(black)%C(bold)%cr"'
 
-" Python host for neovim (only when the dedicated virtualenv exists)
-let s:py_host = expand('~/.pyenv/versions/neovim3/bin/python')
-if filereadable(s:py_host)
-  let g:python3_host_prog = s:py_host
-endif
+" Python host (needs the `pynvim` package). Prefer the venv created by
+" `./install.sh -d`, fall back to a pyenv virtualenv named neovim3.
+for s:py_host in [stdpath('data') . '/venv/bin/python', expand('~/.pyenv/versions/neovim3/bin/python')]
+  if filereadable(s:py_host)
+    let g:python3_host_prog = s:py_host
+    break
+  endif
+endfor
+
+" coc.nvim needs node; install extensions you use, e.g.
+"   :CocInstall coc-json coc-pyright coc-tsserver
 
 " ----- Key mappings (leader = \ by default) ----------------------------------
 " NERDTree

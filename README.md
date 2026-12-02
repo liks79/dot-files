@@ -8,8 +8,9 @@ git clone <this-repo> ~/dot-files && cd ~/dot-files
 ./install.sh        # 전체 설치 (심볼릭 링크)
 ```
 
-기존에 같은 경로의 파일이 있으면 `~/.dotfiles-backup/<timestamp>/` 로 옮겨 둔 뒤 링크합니다.
-특정 패키지만: `./install.sh zsh tmux` · 제거: `./install.sh -u` · 목록: `./install.sh -l`
+기존에 같은 경로의 파일이 있으면 **같은 디렉터리에 `<이름>_<yyyymmdd>`** 로 먼저 백업(예: `~/.zshrc_20261202`)한 뒤 링크합니다. 같은 날 백업이 이미 있으면 `_1`, `_2` … 가 붙어 덮어쓰지 않습니다.
+
+특정 패키지만: `./install.sh zsh tmux` · 제거: `./install.sh -u` · 목록: `./install.sh -l` · neovim 의존성(pynvim venv) 자동 구성: `./install.sh -d`
 
 ## 구성
 
@@ -26,6 +27,26 @@ git clone <this-repo> ~/dot-files && cd ~/dot-files
 | `terminal` | ghostty / alacritty 설정 | 한글 폰트 fallback, URL hint |
 | `bin` | `~/.local/bin/tmux-file-picker` | `prefix + C-f` 로 쓰는 fzf 파일 선택 스크립트 |
 
+## 환경 구성 시 필수: neovim (coc.nvim) 의존성
+
+neovim 의 `coc.nvim` 등 플러그인은 **node** 와 **python3 + pynvim 패키지**가 있어야 정상 동작합니다. `install.sh` 는 nvim 패키지를 설치하기 전에 이를 점검하고, 없으면 설치 방법을 안내합니다.
+
+```bash
+# 1) node (>= 18) — coc.nvim
+brew install node            # 또는: sudo apt install nodejs npm / nvm install --lts
+
+# 2) python3 + pynvim — neovim python provider
+sudo apt install python3 python3-venv     # macOS: brew install python
+./install.sh -d                           # ~/.local/share/nvim/venv 생성 + pynvim 설치
+#   (수동) python3 -m venv ~/.local/share/nvim/venv && ~/.local/share/nvim/venv/bin/pip install pynvim
+
+# 3) 확인 (nvim 안에서)
+:checkhealth provider
+:CocInfo
+```
+
+`init.vim` 은 위 venv(없으면 `~/.pyenv/versions/neovim3`)를 `g:python3_host_prog` 로 자동 지정합니다. coc 확장은 필요에 따라 `:CocInstall coc-json coc-pyright coc-tsserver` 로 설치하세요.
+
 ## 설계 원칙
 
 - **이식성**: 모든 도구 연동은 `command -v` / 파일 존재 여부로 가드되어 있어, 설치되지 않은 도구는 조용히 건너뜁니다. 하드코딩된 `/home/<user>` 경로 없음.
@@ -37,7 +58,7 @@ git clone <this-repo> ~/dot-files && cd ~/dot-files
 
 ## 권장 의존성
 
-`zsh`, `tmux (>=3.2)`, `neovim`, `fzf (>=0.48)`, `fd`, `bat`, `ripgrep`, `zoxide`, `starship`, `lsd`, `git`, `curl`, `node`(coc.nvim), Nerd Font.
+`zsh`, `tmux (>=3.2)`, `neovim`, `fzf (>=0.48)`, `fd`, `bat`, `ripgrep`, `zoxide`, `starship`, `lsd`, `git`, `curl`, `node`(coc.nvim), `python3` + `pynvim`(neovim), Nerd Font.
 
 ```bash
 # 예) Homebrew
