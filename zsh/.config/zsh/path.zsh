@@ -21,9 +21,13 @@ for _brew in /home/linuxbrew/.linuxbrew/bin/brew /opt/homebrew/bin/brew /usr/loc
 done
 unset _brew
 
-# nvm (lazy-loading is better for startup time; this is the simple form)
+# nvm: the git-clone install keeps nvm.sh in ~/.nvm; `brew install nvm` keeps it
+# in the brew prefix (Node versions still go to ~/.nvm). Load whichever exists.
 export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"
-[[ -s "$NVM_DIR/nvm.sh" ]] && source "$NVM_DIR/nvm.sh"
+for _nvm_sh in "$NVM_DIR/nvm.sh" "${HOMEBREW_PREFIX:+$HOMEBREW_PREFIX/opt/nvm/nvm.sh}"; do
+  if [[ -n "$_nvm_sh" && -s "$_nvm_sh" ]]; then source "$_nvm_sh"; break; fi
+done
+unset _nvm_sh
 
 unfunction _add_path
 export PATH

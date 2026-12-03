@@ -2,8 +2,137 @@
 
 터미널 도구(zsh · tmux · neovim · fzf …) 설정 모음. 어느 머신/프로젝트에서도 `git clone` 후 한 줄로 적용할 수 있게 구성했습니다.
 
+1. [사전 준비](#사전-준비): 필요한 도구를 Homebrew 로 설치
+2. [설치](#설치): `./install.sh` 로 설정 파일 링크
+3. [설치 후 마무리](#설치-후-마무리): Node, Python venv, git 사용자 정보
+
+## 사전 준비
+
+`install.sh` 는 설정 파일을 링크할 뿐 프로그램을 설치하지는 않습니다. 아래 도구를 **먼저 설치**하세요. 설치하지 않은 도구는 관련 설정이 조용히 건너뛰어지므로 오류는 나지 않지만, 그 기능을 쓸 수 없습니다.
+
+모든 명령은 [Homebrew](https://brew.sh) 기준입니다. macOS 와 Linux 에서 같게 쓸 수 있습니다.
+
+### 1. Homebrew
+
 ```bash
-git clone <this-repo> ~/dot-files && cd ~/dot-files
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+```
+
+설치가 끝나면 화면에 나오는 안내대로 `brew shellenv` 를 현재 셸에 적용하세요. 이 저장소의 zsh 설정을 설치한 뒤에는 zsh 가 brew 를 자동으로 찾습니다. Linux 에서는 먼저 `sudo apt install build-essential` 이 필요할 수 있습니다.
+
+### 2. 셸 (zsh)
+
+```bash
+brew install zsh git curl
+```
+
+macOS 는 zsh 가 기본 셸이라 따로 바꿀 필요가 없습니다. Linux 에서는 brew 로 설치한 zsh 를 기본 셸로 지정하세요.
+
+```bash
+command -v zsh | sudo tee -a /etc/shells   # 로그인 셸로 쓸 수 있게 등록
+chsh -s "$(command -v zsh)"                # 다음 로그인부터 적용
+```
+
+### 3. 터미널 도구 (tmux, neovim)
+
+```bash
+brew install tmux neovim
+```
+
+tmux 는 **3.3 이상**(팝업 테두리 옵션), neovim 은 **0.8 이상**(coc.nvim)이 필요합니다. brew 는 최신 버전을 설치합니다.
+
+### 4. 검색 도구 (fzf 와 함께 쓰는 도구)
+
+```bash
+brew install fzf fd bat ripgrep the_silver_searcher tree
+```
+
+fzf 는 **0.48 이상**을 쓰세요. 이 버전부터 zsh 키(`Ctrl-t`, `Ctrl-r`, `Alt-c`)를 fzf 자체에서 바로 불러옵니다. 나머지는 fzf 의 파일 목록과 미리보기, Neovim 의 내용 검색에 씁니다.
+
+### 5. 셸 꾸미기 (starship, zoxide, lsd)
+
+```bash
+brew install starship zoxide lsd
+```
+
+### 6. 개발 도구 (lazygit, ctags)
+
+```bash
+brew install lazygit universal-ctags
+```
+
+Neovim 의 `\gg`(LazyGit)와 `\tb`(Tagbar)에 씁니다.
+
+### 7. Node (nvm)
+
+```bash
+brew install nvm
+mkdir -p ~/.nvm          # Node 버전이 설치될 디렉터리
+```
+
+Node 자체는 nvm 이 셸에서 켜진 뒤에 설치하므로 [설치 후 마무리](#설치-후-마무리)에서 합니다. coc.nvim 은 Node **18 이상**이 필요합니다.
+
+### 8. Python
+
+```bash
+brew install python
+```
+
+Neovim 이 쓰는 `pynvim` 패키지는 시스템 Python 을 건드리지 않도록 전용 venv 에 설치합니다. 이것도 [설치 후 마무리](#설치-후-마무리)에서 `./install.sh -d` 로 합니다.
+
+### 9. Nerd Font
+
+```bash
+brew install --cask font-jetbrains-mono-nerd-font
+```
+
+설치한 뒤 **터미널 설정에서 글꼴을 `JetBrainsMono Nerd Font` 로 바꾸세요.** 이 글꼴이 있어야 starship 프롬프트, vim-airline, NERDTree 의 아이콘이 깨지지 않습니다. Linux 에서 cask 설치가 안 되면 [nerdfonts.com](https://www.nerdfonts.com/font-downloads) 에서 받아 `~/.local/share/fonts` 에 풀고 `fc-cache -f` 를 실행하세요. 다른 Nerd Font 를 써도 됩니다.
+
+### 선택: Kubernetes 도구
+
+kubectl 을 쓴다면 설치하세요. 있으면 자동완성과 `k` alias, 색상 출력(kubecolor)이 켜집니다.
+
+```bash
+brew install kubectl kubecolor
+```
+
+### 한 번에 설치
+
+위 2–8 단계를 한 줄로 실행할 수 있습니다. Homebrew 설치(1단계)와 Nerd Font(9단계), 기본 셸 지정은 따로 하세요.
+
+```bash
+brew install zsh git curl tmux neovim fzf fd bat ripgrep the_silver_searcher tree \
+  starship zoxide lsd lazygit universal-ctags nvm python
+mkdir -p ~/.nvm
+```
+
+### 각 도구가 쓰이는 곳
+
+| 도구 | 쓰이는 곳 | 없으면 |
+|---|---|---|
+| `zsh` | 셸 설정 전체 | 셸 설정을 쓸 수 없음 |
+| `tmux` | tmux 설정 | tmux 설정을 쓸 수 없음 |
+| `neovim` | Neovim 설정 | Neovim 설정을 쓸 수 없음 |
+| `git`, `curl` | 저장소 받기, Neovim 플러그인 자동 설치 | 플러그인이 설치되지 않음 |
+| `fzf` | zsh 검색 키, tmux 파일 선택 팝업, Neovim 검색 | 검색 키 없음 |
+| `fd` | fzf 파일 목록(`.gitignore` 반영), tmux 파일 선택 팝업 | 팝업이 오류로 끝남 |
+| `bat` | fzf 파일 미리보기(색상 강조) | 미리보기가 일반 텍스트 |
+| `ripgrep` (`rg`) | Neovim `:Rg` 내용 검색 (fzf.vim, 키 없이 명령으로) | `:Rg` 가 동작하지 않음 |
+| `the_silver_searcher` (`ag`) | Neovim `\a` 내용 검색 | `\a` 가 동작하지 않음 |
+| `tree` | fzf `Alt-c` 디렉터리 미리보기 | `lsd` 로 대신 표시 |
+| `starship` | 프롬프트 | oh-my-zsh 테마나 기본 프롬프트 |
+| `zoxide` | 자주 가는 디렉터리로 이동(`z`) | `z` 명령 없음 |
+| `lsd` | `ls` 대체(아이콘, 트리) | 기본 `ls` |
+| `lazygit` | Neovim `\gg` | `\gg` 가 동작하지 않음 |
+| `universal-ctags` | Neovim `\tb`(Tagbar) | Tagbar 가 비어 있음 |
+| `nvm` + Node | coc.nvim(자동완성·코드 탐색) | coc.nvim 이 동작하지 않음 |
+| `python` + `pynvim` | Neovim Python 플러그인(UltiSnips 스니펫) | 스니펫이 동작하지 않고 `:checkhealth` 에 경고 |
+| Nerd Font | 프롬프트·Neovim 아이콘 | 아이콘이 네모로 깨짐 |
+
+## 설치
+
+```bash
+git clone https://github.com/liks79/dot-files.git ~/dot-files && cd ~/dot-files
 ./install.sh -n     # 먼저 dry-run 으로 확인
 ./install.sh        # 전체 설치 (심볼릭 링크)
 ```
@@ -13,6 +142,26 @@ git clone <this-repo> ~/dot-files && cd ~/dot-files
 제거(`-u`)하면 링크만 지우고 백업 파일은 남겨 두며, 백업 위치를 알려줍니다. 상위 디렉터리가 이미 이 저장소로 링크된 경우(stow 방식)에는 그대로 둡니다.
 
 특정 패키지만: `./install.sh zsh tmux` · 제거: `./install.sh -u` · 목록: `./install.sh -l` · neovim 의존성(pynvim venv) 자동 구성: `./install.sh -d`
+
+## 설치 후 마무리
+
+새 터미널을 열거나 `exec zsh` 로 셸을 다시 시작한 뒤 진행하세요. 그래야 nvm 과 brew 경로가 잡힙니다.
+
+```bash
+# 1) Node LTS 설치 (coc.nvim)
+nvm install --lts
+
+# 2) Neovim 용 Python venv + pynvim (~/.local/share/nvim/venv)
+./install.sh -d nvim
+
+# 3) git 사용자 정보
+cp git/.gitconfig.local.example ~/.gitconfig.local   # 열어서 name / email 입력
+
+# 4) Neovim 을 한 번 실행하면 플러그인이 자동으로 설치됩니다
+nvim
+```
+
+머신마다 다른 셸 설정이 있으면 `cp zsh/.config/zsh/local.zsh.example ~/.config/zsh/local.zsh` 로 만들어 쓰세요.
 
 ## 구성
 
@@ -29,25 +178,18 @@ git clone <this-repo> ~/dot-files && cd ~/dot-files
 | `terminal` | ghostty / alacritty 설정 | 한글 폰트 fallback, URL hint |
 | `bin` | `~/.local/bin/tmux-file-picker` | `prefix + C-f` 로 쓰는 fzf 파일 선택 스크립트 |
 
-## 환경 구성 시 필수: neovim (coc.nvim) 의존성
+## Neovim 의존성 확인
 
-neovim 의 `coc.nvim` 등 플러그인은 **node** 와 **python3 + pynvim 패키지**가 있어야 정상 동작합니다. `install.sh` 는 nvim 패키지를 설치하기 전에 이를 점검하고, 없으면 설치 방법을 안내합니다.
+Neovim 의 `coc.nvim` 등 플러그인은 **Node** 와 **Python + pynvim 패키지**가 있어야 정상 동작합니다. 설치 방법은 [사전 준비](#사전-준비)의 7·8단계와 [설치 후 마무리](#설치-후-마무리)를 보세요. `install.sh` 는 nvim 패키지를 링크하기 전에 이 둘을 점검하고, 없으면 설치 방법을 안내합니다.
 
-```bash
-# 1) node (>= 18) — coc.nvim
-brew install node            # 또는: sudo apt install nodejs npm / nvm install --lts
+Neovim 안에서 다음 명령으로 확인합니다.
 
-# 2) python3 + pynvim — neovim python provider
-sudo apt install python3 python3-venv     # macOS: brew install python
-./install.sh -d                           # ~/.local/share/nvim/venv 생성 + pynvim 설치
-#   (수동) python3 -m venv ~/.local/share/nvim/venv && ~/.local/share/nvim/venv/bin/pip install pynvim
-
-# 3) 확인 (nvim 안에서)
+```vim
 :checkhealth provider
 :CocInfo
 ```
 
-`init.vim` 은 위 venv(없으면 `~/.pyenv/versions/neovim3`)를 `g:python3_host_prog` 로 자동 지정합니다. coc 확장은 필요에 따라 `:CocInstall coc-json coc-pyright coc-tsserver` 로 설치하세요.
+`init.vim` 은 `./install.sh -d` 로 만든 venv(없으면 `~/.pyenv/versions/neovim3`)를 `g:python3_host_prog` 로 자동 지정합니다. coc 확장은 필요에 따라 `:CocInstall coc-json coc-pyright coc-tsserver` 로 설치하세요.
 
 ## 테스트
 
@@ -65,15 +207,6 @@ sudo apt install python3 python3-venv     # macOS: brew install python
   - `~/.gitconfig.local` (예: `git/.gitconfig.local.example`) — user.name / email
   - `~/.tmux.local.conf`, `~/.config/nvim/local.vim`
 - **비밀 정보 금지**: 토큰, 키, 호스트 전용 값은 이 저장소에 넣지 않습니다.
-
-## 권장 의존성
-
-`zsh`, `tmux (>=3.3)`, `neovim`, `fzf (>=0.48)`, `fd`, `bat`, `ripgrep`, `zoxide`, `starship`, `lsd`, `git`, `curl`, `node`(coc.nvim), `python3` + `pynvim`(neovim), Nerd Font.
-
-```bash
-# 예) Homebrew
-brew install zsh tmux neovim fzf fd bat ripgrep zoxide starship lsd git node
-```
 
 ## 키 바인딩 요약
 
