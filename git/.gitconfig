@@ -1,10 +1,8 @@
-# Identity and machine-specific settings go in ~/.gitconfig.local (not tracked).
-# See git/.gitconfig.local.example
-[include]
-	path = ~/.gitconfig.local
+# Shared git defaults. Identity and machine-specific settings go in
+# ~/.gitconfig.local (not tracked; see git/.gitconfig.local.example).
+# The editor follows $GIT_EDITOR / $VISUAL / $EDITOR (set in .zshrc).
 
 [core]
-	editor = nvim
 	autocrlf = input
 [init]
 	defaultBranch = main
@@ -17,7 +15,11 @@
 [rebase]
 	autoStash = true
 [merge]
-	conflictstyle = zdiff3
+	conflictstyle = diff3      # zdiff3 is nicer but needs git >= 2.35
 [alias]
 	st = status -sb
 	lg = log --graph --abbrev-commit --decorate --format=format:'%C(bold blue)%h%C(reset) - %C(bold green)(%ar)%C(reset) %C(white)%s%C(reset) %C(dim white)- %an%C(reset)%C(auto)%d%C(reset)' --all
+
+# Keep this last so local values override the defaults above.
+[include]
+	path = ~/.gitconfig.local

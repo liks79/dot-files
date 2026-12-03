@@ -10,6 +10,8 @@ git clone <this-repo> ~/dot-files && cd ~/dot-files
 
 기존에 같은 경로의 파일이 있으면 **같은 디렉터리에 `<이름>_<yyyymmdd>`** 로 먼저 백업(예: `~/.zshrc_20261202`)한 뒤 링크합니다. 같은 날 백업이 이미 있으면 `_1`, `_2` … 가 붙어 덮어쓰지 않습니다.
 
+제거(`-u`)하면 링크만 지우고 백업 파일은 남겨 두며, 백업 위치를 알려줍니다. 상위 디렉터리가 이미 이 저장소로 링크된 경우(stow 방식)에는 그대로 둡니다.
+
 특정 패키지만: `./install.sh zsh tmux` · 제거: `./install.sh -u` · 목록: `./install.sh -l` · neovim 의존성(pynvim venv) 자동 구성: `./install.sh -d`
 
 ## 구성
@@ -47,6 +49,14 @@ sudo apt install python3 python3-venv     # macOS: brew install python
 
 `init.vim` 은 위 venv(없으면 `~/.pyenv/versions/neovim3`)를 `g:python3_host_prog` 로 자동 지정합니다. coc 확장은 필요에 따라 `:CocInstall coc-json coc-pyright coc-tsserver` 로 설치하세요.
 
+## 테스트
+
+```bash
+./test.sh
+```
+
+임시 `$HOME` 에 전체 패키지를 설치한 뒤 문법, zsh 로드(PATH 유지·시작 오류), tmux/nvim/git 설정 로드, 백업·재실행·제거를 점검합니다. 실제 `$HOME` 은 건드리지 않으며, 테스트 중 저장소 파일이 바뀌면 실패합니다. 설정을 고친 뒤 커밋 전에 실행하세요.
+
 ## 설계 원칙
 
 - **이식성**: 모든 도구 연동은 `command -v` / 파일 존재 여부로 가드되어 있어, 설치되지 않은 도구는 조용히 건너뜁니다. 하드코딩된 `/home/<user>` 경로 없음.
@@ -58,7 +68,7 @@ sudo apt install python3 python3-venv     # macOS: brew install python
 
 ## 권장 의존성
 
-`zsh`, `tmux (>=3.2)`, `neovim`, `fzf (>=0.48)`, `fd`, `bat`, `ripgrep`, `zoxide`, `starship`, `lsd`, `git`, `curl`, `node`(coc.nvim), `python3` + `pynvim`(neovim), Nerd Font.
+`zsh`, `tmux (>=3.3)`, `neovim`, `fzf (>=0.48)`, `fd`, `bat`, `ripgrep`, `zoxide`, `starship`, `lsd`, `git`, `curl`, `node`(coc.nvim), `python3` + `pynvim`(neovim), Nerd Font.
 
 ```bash
 # 예) Homebrew
@@ -71,8 +81,13 @@ brew install zsh tmux neovim fzf fd bat ripgrep zoxide starship lsd git node
 |---|---|---|
 | tmux | `C-a r` | 설정 리로드 |
 | tmux | `C-a -` / `C-a \|` | 가로/세로 분할 (현재 경로 유지) |
-| tmux | `C-h/j/k` | pane 이동 (vim 분할과 연동) |
+| tmux | `C-h/j/k` | pane 이동 (vim/nvim 안에서는 nvim 창 이동으로 전달) |
+| tmux | copy mode `v` / `C-v` / `y` | 선택 시작 / 사각 선택 / 복사 |
 | tmux | `C-a C-f` / `C-a C-e` | 파일 피커 / 스크래치 셸 팝업 |
 | zsh+fzf | `C-t` / `C-r` / `Alt-c` | 파일 / 히스토리 / 디렉터리 검색 |
 | nvim | `\f` `\b` `\a` | fzf Files / Buffers / Ag |
 | nvim | `\nt` · `\gg` · `\/` | NERDTree · LazyGit · 주석 토글 |
+| nvim | `C-h/j/k/l` | 창 이동 |
+| nvim (coc) | `gd` `gy` `gi` `gr` · `K` | 정의 / 타입 / 구현 / 참조 · 문서 |
+| nvim (coc) | `[g` `]g` · `\rn` · `\ca` | 진단 이동 · 이름 변경 · 코드 액션 |
+| nvim (coc) | `Tab` / `S-Tab` / `Enter` | 자동완성 선택 / 확정 |

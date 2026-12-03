@@ -21,6 +21,8 @@ NVIM_VENV="${XDG_DATA_HOME:-$TARGET/.local/share}/nvim/venv"
 
 DRY=0 UNINSTALL=0 DEPS=0
 log() { printf '%s\n' "$*"; }
+# Portable `realpath` (macOS ships without GNU readlink -f)
+resolve() { (cd "$(dirname "$1")" && printf '%s/%s\n' "$(pwd -P)" "$(basename "$1")"); }
 run() { if (( DRY )); then log "  [dry-run] $*"; else "$@"; fi; }
 
 link_file() {
@@ -29,6 +31,11 @@ link_file() {
 
   if [[ -L "$dst" && "$(readlink "$dst")" == "$src" ]]; then
     log "  ok      $rel"; return
+  fi
+  # A parent dir may already be a symlink into this repo (e.g. stow folding):
+  # then $dst *is* the repo file, and moving it would destroy the source.
+  if [[ -e "$dst" && "$(resolve "$dst")" == "$(resolve "$src")" ]]; then
+    log "  ok      $rel (via linked parent dir)"; return
   fi
   run mkdir -p "$(dirname "$dst")"
   if [[ -e "$dst" || -L "$dst" ]]; then
@@ -47,6 +54,12 @@ unlink_file() {
   dst="$TARGET/$rel"
   if [[ -L "$dst" && "$(readlink "$dst")" == "$src" ]]; then
     log "  unlink  $rel"; run rm "$dst"
+    local bak
+    for bak in "${dst}"_[0-9]*; do
+      if [[ -e "$bak" || -L "$bak" ]]; then
+        log "          backup kept: ${bak#"$TARGET"/} (restore with mv if needed)"
+      fi
+    done
   fi
 }
 

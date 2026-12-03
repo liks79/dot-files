@@ -13,6 +13,7 @@
 set nocompatible
 set showmatch               " highlight matching bracket
 set ignorecase              " case-insensitive search
+set smartcase               " ...unless the pattern has uppercase
 set hlsearch                " highlight search results
 set incsearch               " incremental search
 set tabstop=4               " columns occupied by a tab
@@ -38,7 +39,7 @@ let s:plug_dir  = stdpath('data') . '/plugged'
 let s:plug_file = stdpath('data') . '/site/autoload/plug.vim'
 
 " Bootstrap vim-plug when missing (needs curl + network)
-if empty(glob(s:plug_file)) && executable('curl')
+if empty(glob(s:plug_file)) && executable('curl') && empty($NVIM_NO_PLUG_BOOTSTRAP)
   silent execute '!curl -fLo ' . shellescape(s:plug_file) . ' --create-dirs '
         \ . 'https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim'
   autocmd VimEnter * ++once PlugInstall --sync | source $MYVIMRC
@@ -143,6 +144,40 @@ nnoremap <leader>h  :History:<CR>
 nnoremap <leader>a  :Ag<Space>
 nnoremap <leader>/  :Commentary<CR>
 nnoremap <leader>gg :LazyGit<CR>
+
+" Window moves with Ctrl+h/j/k/l (tmux passes these through to (n)vim)
+nnoremap <C-h> <C-w>h
+nnoremap <C-j> <C-w>j
+nnoremap <C-k> <C-w>k
+nnoremap <C-l> <C-w>l
+
+" ----- coc.nvim (only when the plugin is installed) -------------------------
+if exists('g:plugs') && has_key(g:plugs, 'coc.nvim') && isdirectory(g:plugs['coc.nvim'].dir)
+  set updatetime=300
+  set signcolumn=yes
+
+  " <Tab>/<S-Tab> cycle completion, <CR> confirms the selected item
+  function! s:check_back_space() abort
+    let col = col('.') - 1
+    return !col || getline('.')[col - 1] =~# '\s'
+  endfunction
+  inoremap <silent><expr> <Tab>
+        \ coc#pum#visible() ? coc#pum#next(1) :
+        \ <SID>check_back_space() ? "\<Tab>" : coc#refresh()
+  inoremap <expr> <S-Tab> coc#pum#visible() ? coc#pum#prev(1) : "\<C-h>"
+  inoremap <silent><expr> <CR> coc#pum#visible() ? coc#pum#confirm() : "\<CR>"
+
+  " Navigation / docs / refactor
+  nmap <silent> gd <Plug>(coc-definition)
+  nmap <silent> gy <Plug>(coc-type-definition)
+  nmap <silent> gi <Plug>(coc-implementation)
+  nmap <silent> gr <Plug>(coc-references)
+  nmap <silent> [g <Plug>(coc-diagnostic-prev)
+  nmap <silent> ]g <Plug>(coc-diagnostic-next)
+  nmap <leader>rn <Plug>(coc-rename)
+  nmap <leader>ca <Plug>(coc-codeaction-cursor)
+  nnoremap <silent> K :call CocActionAsync('doHover')<CR>
+endif
 
 " ----- Local overrides -------------------------------------------------------
 let s:local = stdpath('config') . '/local.vim'
