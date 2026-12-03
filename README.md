@@ -81,6 +81,7 @@ brew install zsh tmux neovim fzf fd bat ripgrep zoxide starship lsd git node
 |---|---|---|
 | tmux | — | [tmux 키 설정](#tmux-키-설정) 섹션 참고 |
 | zsh | — | [zsh 키 설정](#zsh-키-설정) 섹션 참고 |
+| fzf | — | [fzf 키 설정](#fzf-키-설정) 섹션 참고 |
 | nvim | — | [Neovim 키 설정](#neovim-키-설정) 섹션 참고 |
 
 ## tmux 키 설정
@@ -153,7 +154,7 @@ prefix 없는 `Ctrl-h/j/k` 는 현재 pane 에서 vim/nvim 이 실행 중이면 
 
 ## zsh 키 설정
 
-`zsh/.zshrc` 와 `fzf/.config/fzf/fzf.zsh` 에서 정한 키입니다. oh-my-zsh 설치 여부와 관계없이 같게 동작합니다.
+`zsh/.zshrc` 에서 정한 키입니다. oh-my-zsh 설치 여부와 관계없이 같게 동작합니다.
 
 ### vi 모드
 
@@ -202,7 +203,23 @@ bindkey -M viins '^A' beginning-of-line '^E' end-of-line
 
 ### fzf 검색 키
 
-입력 모드와 일반 모드 모두에서 동작합니다.
+`Ctrl-t`, `Ctrl-r`, `Alt-c`, `**<Tab>` 같은 fzf 검색 키는 [fzf 키 설정](#fzf-키-설정) 섹션에 정리했습니다.
+
+## fzf 키 설정
+
+fzf 는 목록에서 글자를 입력해 걸러 고르는 검색 도구입니다. 이 설정에서는 세 곳에서 씁니다.
+
+| 쓰는 곳 | 여는 키 | 설정 파일 |
+|---|---|---|
+| zsh 명령줄 | `Ctrl-t` `Ctrl-r` `Alt-c` `**<Tab>` | `fzf/.config/fzf/fzf.zsh` |
+| tmux 팝업 | `prefix Ctrl-f` | `bin/.local/bin/tmux-file-picker` |
+| Neovim | `\f` `\b` `\w` `\h` `\a` | `nvim/.config/nvim/init.vim` (fzf.vim) |
+
+fzf 화면 모양과 화면 안의 키(`FZF_DEFAULT_OPTS`)는 세 곳에 모두 똑같이 적용됩니다. 검색창이 위에 있고, 터미널 높이의 60% 만 쓰며 테두리가 있습니다.
+
+### zsh 명령줄에서
+
+vi 입력 모드와 일반 모드 모두에서 동작합니다.
 
 | 키 | 동작 |
 |---|---|
@@ -214,17 +231,50 @@ bindkey -M viins '^A' beginning-of-line '^E' end-of-line
 
 `fd` 가 설치되어 있으면 파일·디렉터리 목록은 숨김 파일을 포함하되 `.gitignore` 에 있는 것과 `.git` 은 빼고 보여줍니다.
 
+### tmux 에서
+
+| 키 | 동작 |
+|---|---|
+| `prefix Ctrl-f` | 현재 pane 의 디렉터리에서 파일을 고르는 팝업. `Tab` 으로 여러 개 선택, `Enter` 를 누르면 경로가 현재 pane 에 입력됨. 오른쪽에 파일 미리보기 |
+
+현재 pane 에서 Claude Code, Gemini, Codex 가 실행 중이면 경로가 `@경로` 형식으로 입력됩니다. `fd` 가 필요합니다. 자세한 내용은 [tmux 키 설정](#tmux-키-설정)의 팝업 표를 보세요.
+
+### Neovim 에서 (fzf.vim)
+
+| 키 | 동작 |
+|---|---|
+| `\f` | 파일 검색 (`:Files`) |
+| `\b` | 열린 버퍼 (`:Buffers`). 이미 열린 창이 있으면 그 창으로 이동 |
+| `\w` | 열린 창 (`:Windows`) |
+| `\h` | `:` 명령 실행 기록 (`:History:`) |
+| `\a` | 파일 내용 검색 (`:Ag`, `ag` 필요). 검색어를 입력하고 Enter |
+
+Neovim 의 fzf 화면에서는 파일을 여는 방식을 고를 수 있습니다(fzf.vim 기본 키).
+
+| 키 | 동작 |
+|---|---|
+| `Enter` | 현재 창에서 열기 |
+| `Ctrl-t` | 새 탭에서 열기 |
+| `Ctrl-x` | 위아래로 나눈 창에서 열기 |
+| `Ctrl-v` | 좌우로 나눈 창에서 열기 |
+
 ### fzf 화면 안에서 쓰는 키
 
 | 키 | 동작 |
 |---|---|
-| `↑` `↓` 또는 `Ctrl-k` `Ctrl-j` | 항목 이동 |
+| `↑` `↓` 또는 `Ctrl-p` `Ctrl-n` | 항목 이동 |
+| `Tab` / `Shift-Tab` | 현재 항목을 선택·해제하고 아래 / 위로 이동 (여러 개 고를 수 있는 곳에서) |
 | `Enter` / `Esc` | 선택 / 취소 |
+| `Ctrl-w` | 검색어를 단어 단위로 지우기 |
 | `Ctrl-/` | 미리보기 창 보이기·숨기기 |
-| `?` | 미리보기 창 보이기·숨기기 (`Ctrl-t`, `Ctrl-r` 에서만) |
+| `?` | 미리보기 창 보이기·숨기기 (zsh 의 `Ctrl-t`, `Ctrl-r` 에서만) |
 | `Ctrl-u` / `Ctrl-d` | 미리보기를 반 페이지 위 / 아래로 스크롤 |
 
-`Ctrl-t` 와 `Ctrl-r` 에서는 `?` 가 미리보기 전환에 쓰여 검색어에 `?` 를 입력할 수 없습니다. 또 `Ctrl-u` 를 미리보기 스크롤에 쓰므로, fzf 기본 동작인 "검색어 지우기"는 쓸 수 없습니다(`Ctrl-w` 로 단어 단위로 지우세요).
+주의할 점:
+
+- **tmux 안의 셸에서는 `Ctrl-j` / `Ctrl-k` 로 항목을 이동할 수 없습니다.** fzf 기본 키이지만, tmux 가 이 키를 pane 이동에 쓰기 때문에 fzf 대신 옆 pane 으로 넘어갑니다. `Ctrl-n` / `Ctrl-p` 나 화살표를 쓰세요. tmux 팝업(`prefix Ctrl-f`)과 Neovim 안의 fzf 에서는 `Ctrl-j` / `Ctrl-k` 도 동작합니다.
+- zsh 의 `Ctrl-t` 와 `Ctrl-r` 에서는 `?` 가 미리보기 전환에 쓰여, 검색어에 `?` 를 입력할 수 없습니다.
+- `Ctrl-u` 를 미리보기 스크롤에 쓰므로, fzf 기본 동작인 "검색어 전체 지우기"는 쓸 수 없습니다. `Ctrl-w` 로 단어 단위로 지우세요.
 
 ## Neovim 키 설정
 
