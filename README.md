@@ -23,7 +23,7 @@ git clone <this-repo> ~/dot-files && cd ~/dot-files
 | `zsh` | `~/.zshrc`, `~/.zshenv`, `~/.config/zsh/*.zsh` | oh-my-zsh(선택) + starship/zoxide, vi 모드, 모듈형 설정 |
 | `fzf` | `~/.config/fzf/fzf.zsh` | 키바인딩/자동완성, fd·bat 연동 미리보기 |
 | `tmux` | `~/.tmux.conf` | prefix `C-a`, vim 스타일 이동, 팝업(파일 피커), 상태바 |
-| `nvim` | `~/.config/nvim/init.vim` | vim-plug 자동 부트스트랩, fzf/coc/NERDTree/lazygit 등 |
+| `nvim` | `~/.config/nvim/init.vim` | vim-plug 자동 부트스트랩, fzf.vim/coc/NERDTree/lazygit 등 |
 | `git` | `~/.gitconfig`, `~/.config/git/ignore` | 공용 설정 (이름/이메일은 `~/.gitconfig.local`) |
 | `starship` | `~/.config/starship.toml` | 프롬프트 |
 | `terminal` | ghostty / alacritty 설정 | 한글 폰트 fallback, URL hint |
@@ -86,7 +86,8 @@ brew install zsh tmux neovim fzf fd bat ripgrep zoxide starship lsd git node
 | tmux | `C-a C-f` / `C-a C-e` | 파일 피커 / 스크래치 셸 팝업 |
 | zsh+fzf | `C-t` / `C-r` / `Alt-c` | 파일 / 히스토리 / 디렉터리 검색 |
 | nvim | `\f` `\b` `\a` | fzf Files / Buffers / Ag |
-| nvim | `\nt` · `\gg` · `\/` | NERDTree · LazyGit · 주석 토글 |
+| nvim | `\nt` · `\gg` · `\/` (또는 `gcc`, `gc{motion}`) | NERDTree · LazyGit · 주석 토글 (vim-commentary) |
+| nvim | `\oo` / `\ot` / `\on` / `\op` | 플로팅 터미널 토글 / 새로 / 다음 / 이전 |
 | nvim | `C-h/j/k/l` | 창 이동 |
 | nvim (coc) | `gd` `gy` `gi` `gr` · `K` | 정의 / 타입 / 구현 / 참조 · 문서 |
 | nvim (coc) | `[g` `]g` · `\rn` · `\ca` | 진단 이동 · 이름 변경 · 코드 액션 |

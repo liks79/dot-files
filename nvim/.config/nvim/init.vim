@@ -60,14 +60,11 @@ if !empty(glob(s:plug_file))
     Plug 'scrooloose/nerdtree'
     Plug 'majutsushi/tagbar'
     Plug 'junegunn/fzf', { 'do': { -> fzf#install() } }
-    Plug 'junegunn/fzf.vim'
-    Plug 'ibhagwan/fzf-lua'
-    Plug 'vijaymarupudi/nvim-fzf'
+    Plug 'junegunn/fzf.vim'        " :Files / :Buffers / :Ag ... (fzf above is its core)
 
     " Editing
-    Plug 'tpope/vim-commentary'
+    Plug 'tpope/vim-commentary'    " gc{motion} / gcc / \/
     Plug 'tpope/vim-surround'
-    Plug 'preservim/nerdcommenter'
     Plug 'SirVer/ultisnips'
     Plug 'honza/vim-snippets'
     Plug 'djoshea/vim-autoread'
@@ -89,11 +86,11 @@ endif
 " ----- Plugin settings -------------------------------------------------------
 let g:airline_powerline_fonts = 1
 
-" vim-floaterm
-let g:floaterm_keymap_new    = '<Leader>ft'
-let g:floaterm_keymap_prev   = '<Leader>fp'
-let g:floaterm_keymap_next   = '<Leader>fn'
-let g:floaterm_keymap_toggle = '<Leader>ff'
+" vim-floaterm: \o = "open terminal" (\f is :Files, \t is tabs/tagbar)
+let g:floaterm_keymap_new    = '<Leader>ot'
+let g:floaterm_keymap_prev   = '<Leader>op'
+let g:floaterm_keymap_next   = '<Leader>on'
+let g:floaterm_keymap_toggle = '<Leader>oo'
 
 " fzf.vim
 let g:fzf_buffers_jump = 1                 " jump to existing window if possible
@@ -115,6 +112,10 @@ endfor
 "   :CocInstall coc-json coc-pyright coc-tsserver
 
 " ----- Key mappings (leader = \ by default) ----------------------------------
+" Keep leader maps prefix-free (no map may be the start of another), otherwise
+" the shorter one waits 'timeoutlen' before firing. Prefixes in use:
+"   \n NERDTree  \t tabs/tagbar  \o floaterm  \g git  \r \c coc
+"   single keys: \1-\0 \b \w \f \h \a \/
 " NERDTree
 nnoremap <leader>nt :NERDTreeToggle<CR>
 nnoremap <leader>nn :NERDTreeFocus<CR>
@@ -143,6 +144,7 @@ nnoremap <leader>f  :Files<CR>
 nnoremap <leader>h  :History:<CR>
 nnoremap <leader>a  :Ag<Space>
 nnoremap <leader>/  :Commentary<CR>
+xnoremap <leader>/  :Commentary<CR>
 nnoremap <leader>gg :LazyGit<CR>
 
 " Window moves with Ctrl+h/j/k/l (tmux passes these through to (n)vim)
