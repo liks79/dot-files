@@ -25,7 +25,7 @@ git clone <this-repo> ~/dot-files && cd ~/dot-files
 | `tmux` | `~/.tmux.conf` | prefix `C-a`, vim 스타일 이동, 팝업(파일 피커), 상태바 |
 | `nvim` | `~/.config/nvim/init.vim` | vim-plug 자동 부트스트랩, fzf.vim/coc/NERDTree/lazygit 등 |
 | `git` | `~/.gitconfig`, `~/.config/git/ignore` | 공용 설정 (이름/이메일은 `~/.gitconfig.local`) |
-| `starship` | `~/.config/starship.toml` | 프롬프트 |
+| `starship` | `~/.config/starship.toml` | 프롬프트 ([starship 프롬프트 설정](#starship-프롬프트-설정)) |
 | `terminal` | ghostty / alacritty 설정 | 한글 폰트 fallback, URL hint |
 | `bin` | `~/.local/bin/tmux-file-picker` | `prefix + C-f` 로 쓰는 fzf 파일 선택 스크립트 |
 
@@ -357,3 +357,61 @@ coc.nvim 플러그인이 설치되어 있을 때만 적용됩니다. node가 필
 | `\ca` | 일반 | 커서 위치의 코드 액션 |
 
 coc가 설치되어 있으면 `gi`(마지막 입력 위치에서 입력 모드)와 `K`(man 페이지 조회)의 Vim 기본 동작 대신 위 동작이 실행됩니다.
+
+## starship 프롬프트 설정
+
+[starship](https://starship.rs) 은 명령줄 앞에 표시되는 프롬프트를 만들어 주는 도구입니다. 현재 디렉터리, git 브랜치, 사용 중인 언어 버전 등을 상황에 맞게 보여줍니다. 설정 파일은 `starship/.config/starship.toml` 입니다.
+
+### 적용 방식
+
+- `zsh/.config/zsh/tools.zsh` 에서 starship 이 설치되어 있을 때만 켭니다.
+- starship 이 있으면 oh-my-zsh 테마(`robbyrussell`) 대신 starship 프롬프트가 나옵니다. starship 이 없으면 oh-my-zsh 테마가, oh-my-zsh 도 없으면 zsh 기본 프롬프트가 나옵니다.
+- 설정 파일에 적지 않은 부분은 모두 starship 기본값을 따릅니다.
+
+### 기본 모양
+
+프롬프트는 두 줄입니다. 첫 줄에 정보가, 둘째 줄에 입력 위치 표시가 나옵니다.
+
+```text
+user in 🌐 host in on ⎈ dev-cluster (backend) proj on  main via 🐍 v3.13.5 (venv)
+❯
+```
+
+| 부분 | 언제 보이나 |
+|---|---|
+| `user in 🌐 host` | SSH 로 접속했거나 root 일 때만 |
+| `⎈ dev-cluster (backend)` | kubeconfig 에 현재 컨텍스트가 있을 때 ([아래](#kubernetes-표시) 참고) |
+| `proj` / `~/proj` | 현재 디렉터리. git 저장소 안에서는 저장소 기준 경로로 줄여 보여줌 |
+| `on  main` | git 저장소 안일 때 브랜치 |
+| `via 🐍 v3.13.5 (venv)` | 언어 버전과 가상환경. 해당 언어 파일이 있거나 venv 가 켜져 있을 때 |
+| `❯` / `❮` | 입력 위치. 직전 명령이 실패하면 빨간색 |
+
+마지막 줄의 기호는 zsh vi 모드에 따라 바뀝니다. 입력 모드에서는 `❯`, `Esc` 를 눌러 일반 모드가 되면 `❮` 로 바뀝니다([zsh 키 설정](#zsh-키-설정) 참고).
+
+git 브랜치 기호(``) 같은 일부 기호는 **Nerd Font** 가 있어야 제대로 보입니다. 터미널 글꼴을 Nerd Font 로 설정하세요. 쿠버네티스 기호 `⎈` 와 이모지는 일반 글꼴로도 보입니다.
+
+### kubernetes 표시
+
+starship 기본값에서는 kubernetes 표시가 꺼져 있습니다. 이 설정에서는 켜고, 모양을 바꿨습니다.
+
+```toml
+[kubernetes]
+format = 'on [⎈ $context \($namespace\)](blue bold) '
+disabled = false
+```
+
+| 항목 | 뜻 |
+|---|---|
+| `disabled = false` | kubernetes 표시 켜기 (기본값은 `true`) |
+| `$context` | 현재 kubectl 컨텍스트 이름 |
+| `$namespace` | 그 컨텍스트에 지정된 namespace |
+| `(blue bold)` | 굵은 파란색으로 표시 |
+
+- `~/.kube/config` (또는 `$KUBECONFIG`)에 현재 컨텍스트가 있으면 **어느 디렉터리에서나** 표시됩니다. kubeconfig 가 없으면 표시되지 않습니다.
+- 컨텍스트에 namespace 가 지정되어 있지 않으면 `⎈ dev-cluster ()` 처럼 빈 괄호가 나옵니다.
+
+### 바꾸고 싶을 때
+
+- 이 머신에서만 다르게 쓰려면 다른 설정 파일을 만들고 `~/.config/zsh/local.zsh` 에서 `export STARSHIP_CONFIG=~/.config/starship.local.toml` 로 지정하세요.
+- 현재 적용된 전체 설정은 `starship print-config`, 프롬프트 각 부분이 무엇인지는 `starship explain` 으로 볼 수 있습니다.
+- 모듈별 옵션은 [starship 설정 문서](https://starship.rs/config/)를 참고하세요.
