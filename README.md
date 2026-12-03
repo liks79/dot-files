@@ -79,13 +79,77 @@ brew install zsh tmux neovim fzf fd bat ripgrep zoxide starship lsd git node
 
 | 도구 | 키 | 동작 |
 |---|---|---|
-| tmux | `C-a r` | 설정 리로드 |
-| tmux | `C-a -` / `C-a \|` | 가로/세로 분할 (현재 경로 유지) |
-| tmux | `C-h/j/k` | pane 이동 (vim/nvim 안에서는 nvim 창 이동으로 전달) |
-| tmux | copy mode `v` / `C-v` / `y` | 선택 시작 / 사각 선택 / 복사 |
-| tmux | `C-a C-f` / `C-a C-e` | 파일 피커 / 스크래치 셸 팝업 |
+| tmux | — | [tmux 키 설정](#tmux-키-설정) 섹션 참고 |
 | zsh+fzf | `C-t` / `C-r` / `Alt-c` | 파일 / 히스토리 / 디렉터리 검색 |
 | nvim | — | [Neovim 키 설정](#neovim-키-설정) 섹션 참고 |
+
+## tmux 키 설정
+
+`tmux/.tmux.conf` 에서 정의한 키입니다.
+
+- **prefix 는 `Ctrl-a`** 입니다(기본값 `Ctrl-b` 대신). 아래 표에서 `prefix x` 는 `Ctrl-a` 를 눌렀다 뗀 뒤 `x` 를 누른다는 뜻입니다.
+- 셸이나 앱에 `Ctrl-a` 자체를 보내려면(예: 셸에서 줄 맨 앞으로 이동) `Ctrl-a` 를 두 번 누릅니다.
+- **반복 가능** 표시가 있는 키는 prefix 를 한 번만 누르고 이어서 여러 번 누를 수 있습니다(기본 0.5초 안에).
+- 창과 pane 번호는 0이 아니라 **1부터** 시작하고, 창을 닫으면 번호가 다시 매겨집니다.
+
+### 기본
+
+| 키 | 동작 |
+|---|---|
+| `prefix r` | 설정 파일(`~/.tmux.conf`) 다시 읽기 |
+| `prefix Ctrl-a` | `Ctrl-a` 를 현재 pane 으로 전달 |
+
+### 창(window) · pane 만들기
+
+새 창과 분할한 pane 은 모두 **현재 pane 의 디렉터리**에서 시작합니다.
+
+| 키 | 동작 |
+|---|---|
+| `prefix c` | 새 창 |
+| `prefix -` 또는 `prefix "` | 위아래로 분할 (새 pane 이 아래) |
+| `prefix \|` 또는 `prefix %` | 좌우로 분할 (새 pane 이 오른쪽) |
+
+### pane 이동 · 크기 조절
+
+| 키 | 동작 |
+|---|---|
+| `Ctrl-h` / `Ctrl-j` / `Ctrl-k` | 왼쪽 / 아래 / 위 pane 으로 이동 (prefix 없이) |
+| `prefix h` / `j` / `k` / `l` | 왼쪽 / 아래 / 위 / 오른쪽 pane 으로 이동 |
+| `prefix H` / `J` / `K` / `L` | pane 크기를 왼쪽 / 아래 / 위 / 오른쪽으로 5칸 조절 (반복 가능) |
+
+prefix 없는 `Ctrl-h/j/k` 는 현재 pane 에서 vim/nvim 이 실행 중이면 tmux 가 가로채지 않고 그대로 넘깁니다. nvim 은 같은 키로 nvim 창을 이동하므로([Neovim 키 설정](#neovim-키-설정) 참고), 하나의 키로 nvim 창과 tmux pane 을 오갈 수 있습니다.
+
+- `Ctrl-l` 은 셸의 화면 지우기로 쓰도록 남겨 두었습니다. 오른쪽 pane 이동은 `prefix l` 을 쓰세요.
+- 셸에서 `Ctrl-k`(커서 뒤 지우기)는 pane 이동에 쓰이므로 동작하지 않습니다.
+
+### 창 전환
+
+| 키 | 동작 |
+|---|---|
+| `prefix Ctrl-h` / `prefix Ctrl-l` | 이전 / 다음 창 (반복 가능) |
+
+### 복사 모드 (vi 방식)
+
+| 키 | 동작 |
+|---|---|
+| `prefix Esc` | 복사 모드 시작 (기본 키 `prefix [` 도 그대로 동작) |
+| `v` | 선택 시작 |
+| `Ctrl-v` | 사각형 선택 전환 |
+| `y` | 선택 영역을 복사하고 복사 모드 종료 |
+| `q` | 복사 모드 종료 (tmux 기본) |
+| `prefix p` | 복사한 내용 붙여넣기 |
+
+복사 모드 안에서는 `h/j/k/l`, `w/b`, `/`(검색) 같은 vi 이동 키를 씁니다. 마우스가 켜져 있어서 휠을 위로 굴리면 자동으로 복사 모드로 들어가 스크롤되고, 드래그로 선택하거나 pane 경계를 끌어 크기를 바꿀 수도 있습니다.
+
+### 팝업
+
+| 키 | 동작 | 필요 |
+|---|---|---|
+| `prefix Ctrl-f` | 파일 선택 팝업. 고른 파일 경로를 현재 pane 에 입력 | `fd`, `fzf` (`bin` 패키지의 `tmux-file-picker`) |
+| `prefix Ctrl-e` | 현재 디렉터리에서 임시 셸 팝업. `exit` 로 닫힘 | — |
+| `prefix Ctrl-t` | Claude Code 기록을 검색해 현재 pane 에 붙여넣기 (`Esc` 로 취소) | `cc-hist` (없으면 이 키는 등록되지 않음) |
+
+`prefix Ctrl-f` 로 고른 경로는 셸 이스케이프되어 입력됩니다. 현재 pane 에서 Claude Code, Gemini, Codex 가 실행 중이면 대신 `@경로` 형식으로 입력됩니다.
 
 ## Neovim 키 설정
 
